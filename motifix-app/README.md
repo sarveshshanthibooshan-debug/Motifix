@@ -34,7 +34,7 @@ Open http://localhost:8000
 
 ```bash
 python scripts/precompute_extras.py train.parquet dev.parquet test.parquet   # about 2 minutes on a laptop CPU
-python scripts/parse_notebook_baseline.py Copy_of_Motifix.ipynb              # baseline log
+python scripts/parse_notebook_baseline.py Copy_of_Motifix.ipynb              # baseline log (that notebook is no longer in the repo; see git history)
 ```
 
 ## Layout
