@@ -1,6 +1,6 @@
 # Motifix dashboard
 
-A local web app around your trained MotifX CNN-BiLSTM (`MotifX_2.ipynb`, epoch-19 checkpoint, validation AUC 0.7745).
+A local web app around the trained MotifX CNN-BiLSTM (`MotifX_2.ipynb`, epoch-19 checkpoint, validation AUC 0.7745).
 It scores 100 bp DNA windows as pathogenic or benign and explains each score.
 
 ## Run it
@@ -8,9 +8,9 @@ It scores 100 bp DNA windows as pathogenic or benign and explains each score.
 Needs Python 3.10 or newer.
 
 ```bash
-cd motifx-app
+cd motifix-app
 python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/bin/activate          # Windows: .venv\Scripts\activate (or call .venv\Scripts\python.exe directly)
 pip install -r requirements.txt
 python -m uvicorn backend.app:app --port 8000
 ```
@@ -23,8 +23,8 @@ Open http://localhost:8000
 |---|---|
 | Risk score, saliency, in-silico mutagenesis, silent-edit search, Batch tab | Computed live by the PyTorch model in `data/model.pt` |
 | Benchmark tab (ROC, PR, confusion matrix, calibration, threshold sweep, distribution) | Computed once from the 12,000-row `test.parquet`, saved in `data/metrics.json` |
-| Training curve | Parsed from the epoch log in your notebook output |
-| Baselines | Majority class (from test labels); gradient boosting on k-mer counts, trained on your train split |
+| Training curve | Parsed from the epoch log in the notebook output |
+| Baselines | Majority class (from test labels); gradient boosting on k-mer counts, trained on the train split |
 | Rescue engines (proposal Step 4, notebook, extended), before-and-after panel | Computed live: edited sequences are re-scored and re-explained by the same model |
 | Benchmark: input ablations, saliency vs variant site, rescue-engine evaluation | Precomputed once by `scripts/precompute_extras.py` into `data/extras.json` |
 | Project tab | Text from the proposal and presentation script; every number is computed, and each claim carries a status |
