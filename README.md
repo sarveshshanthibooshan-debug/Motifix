@@ -5,6 +5,8 @@
 **Predicting whether a 100 bp DNA window is pathogenic, and checking whether the model can be explained and "rescued" with silent edits.**
 A 1D CNN + BiLSTM trained on the ExomeBench `pathogenic_variant` task, served through a dashboard that runs the real model.
 
+**Live demo: https://motifix.onrender.com** (free hosting: the first visit after idle takes about a minute to wake)
+
 > Research prototype for a student project. Not a clinical or diagnostic tool.
 > Team, course and project-record details: `[Fill in from project records]`
 
