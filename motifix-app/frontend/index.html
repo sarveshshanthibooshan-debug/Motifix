@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motifix · Variant pathogenicity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27none%27 stroke=%27%236FE3DC%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%273%27 fill=%27%23FF5A2C%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+
+<header class="top">
+  <div class="brand">Motifix<button class="icon-btn" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  <nav class="tabs" id="tabs">
+    <span class="case mono" id="caseId">Motifix · 100 bp window</span><span class="sep"></span>
+    <a href="#overview" data-t="overview" class="on">Overview</a>
+    <a href="#interpret" data-t="interpret">Interpret</a>
+    <a href="#benchmark" data-t="benchmark">Benchmark</a>
+    <a href="#batch" data-t="batch">Batch</a>
+    <a href="#project" data-t="project">Project</a>
+  </nav>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">Loading model</span></div>
+</header>
+
+<div id="err" class="banner" hidden></div>
+
+<!-- ================= OVERVIEW ================= -->
+<main id="overview" class="view on">
+  <section class="hero">
+    <div class="hero-l">
+      <h1>Variant<br>risk response</h1>
+      <p class="lede" id="lede">Loading the model…</p>
+
+      <div class="panel">
+        <div class="lbl">Real held-out test sequences</div>
+        <div class="chips" id="samples"></div>
+        <label class="lbl" for="seq">Sequence, 100 bp, A C G T</label>
+        <textarea id="seq" spellcheck="false" placeholder="Paste a 100 bp sequence or FASTA record"></textarea>
+        <div class="row">
+          <label class="lbl inl">Reading frame
+            <select id="frame"><option value="-1" selected>Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+          </label>
+          <button class="primary" id="run"><span class="spin"></span><span class="t">Run prediction</span></button>
+        </div>
+        <details class="adv"><summary>Advanced options</summary>
+          <label class="lbl inl">Rescue engine
+            <select id="mode"><option value="notebook">Single-base edits (notebook)</option><option value="document">Peak codon (proposal, Step 4)</option><option value="extended">Extended, multi-codon</option></select></label>
+          <label class="lbl inl">Saliency
+            <select id="agg"><option value="sum4">Sum over A,C,G,T (proposal)</option><option value="max4">Max over A,C,G,T (proposal)</option><option value="sum5">Sum over 5 channels (notebook)</option></select></label>
+          <label class="chk"><input type="checkbox" id="exc"> Exclude codons that overlap the variant site (positions 48 to 50)</label>
+          <p class="fine" id="advNote">The proposal says to edit the codon at the peak-saliency base and keep the lowest-risk synonymous codon. The notebook tests every single-base synonymous edit among the 30 most salient positions. Extended goes beyond the proposal and combines several codon swaps.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="hero-c">
+      <svg id="helix" viewBox="0 0 760 420" preserveAspectRatio="xMidYMid meet" aria-label="DNA window coloured by saliency"></svg>
+    </div>
+
+    <aside class="hero-r" id="kpis"></aside>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-h"><h2>Position saliency</h2><span class="mut" id="salNote">Which bases drive the score</span></div>
+      <div id="salChart" class="chart"></div>
+      <div class="seqmap mono" id="seqmap"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Silent-edit search</h2><span class="mut" id="silNote">Protein-preserving codon swaps</span></div>
+      <div id="silent"></div>
+    </div>
+  </section>
+  <section class="card wide" id="rescueCard">
+    <div class="card-h"><h2>In-silico rescue: before vs after</h2><span class="mut" id="rescNote">Detect, explain, repair, verify</span></div>
+    <div class="steps" id="steps"></div>
+    <div id="ba"></div>
+  </section>
+</main>
+
+<!-- ================= INTERPRET ================= -->
+<main id="interpret" class="view">
+  <section class="card wide">
+    <div class="card-h"><h2>In-silico mutagenesis</h2><span class="mut">Change in risk score when each base is replaced (300 mutants, scored by the model)</span></div>
+    <div id="ism" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>risk falls</span><span><i style="background:#2a3140"></i>no change</span><span><i style="background:var(--ora)"></i>risk rises</span><span class="mut mono" id="ismMax"></span></div>
+  </section>
+  <section class="card wide">
+    <div class="card-h"><h2>Substitution table</h2>
+      <div><span class="mut" id="ismCount"></span><button class="ghost" id="ismCsv">Export CSV</button></div></div>
+    <div id="ismTable"></div>
+  </section>
+</main>
+
+<!-- ================= BENCHMARK ================= -->
+<main id="benchmark" class="view">
+  <section class="hero small">
+    <div class="hero-l"><h1>Model<br>benchmark</h1>
+      <p class="lede" id="benchLede"></p></div>
+    <aside class="hero-r wide" id="benchKpis"></aside>
+  </section>
+  <section class="grid3">
+    <div class="card"><div class="card-h"><h2>ROC curve</h2><span class="mut mono" id="rocNote"></span></div><div id="roc" class="chart"></div></div>
+    <div class="card"><div class="card-h"><h2>Precision–recall</h2><span class="mut mono" id="prNote"></span></div><div id="pr" class="chart"></div></div>
+    <div class="card"><div class="card-h"><h2>Confusion matrix</h2><span class="mut">at the chosen threshold</span></div><div id="cm"></div></div>
+  </section>
+  <section class="grid3">
+    <div class="card"><div class="card-h"><h2>Score distribution</h2><span class="mut">by true class</span></div><div id="hist" class="chart"></div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>benign</span><span><i style="background:var(--ora)"></i>pathogenic</span><span><i class="ln"></i>threshold</span></div></div>
+    <div class="card"><div class="card-h"><h2>Threshold sweep</h2><span class="mut">test split</span></div><div id="sweep" class="chart"></div>
+      <div class="legend"><span><i style="background:#fff"></i>accuracy</span><span><i style="background:var(--teal)"></i>F1</span><span><i style="background:var(--ora)"></i>MCC</span></div></div>
+    <div class="card"><div class="card-h"><h2>Calibration</h2><span class="mut">predicted vs observed</span></div><div id="cal" class="chart"></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><div class="card-h"><h2>Training curve</h2><span class="mut">from the notebook log, 20 epochs</span></div><div id="curve" class="chart"></div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>validation AUC</span><span><i style="background:#fff"></i>train AUC</span></div></div>
+    <div class="card"><div class="card-h"><h2>Baselines</h2><span class="mut">test accuracy</span></div><div id="base"></div>
+      <p class="fine" id="limits"></p></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><div class="card-h"><h2>Input ablations</h2><span class="mut">same trained model, test split, inference-time only</span></div><div id="abl"></div>
+      <p class="fine">These are not retrained ablations. Each row changes the input to the finished model. Retrained ablations (for example, without the CNN layers) are not reported in the proposal and were not run.</p></div>
+    <div class="card"><div class="card-h"><h2>Saliency vs variant site</h2><span class="mut mono" id="alNote"></span></div><div id="alProf" class="chart"></div>
+      <p class="fine" id="alFine"></p></div>
+  </section>
+  <section class="card wide">
+    <div class="card-h"><h2>Rescue engine evaluation</h2><span class="mut" id="rcNote"></span></div>
+    <div id="rcTable"></div>
+    <p class="fine" id="rcFine"></p>
+  </section>
+  <p class="scope"><b>Scope.</b> Everything on this tab is <b>precomputed</b> once from the attached model and parquet files. Nothing on it is a live prediction. The live outputs are on Overview, Interpret and Batch.</p>
+</main>
+
+<!-- ================= BATCH ================= -->
+<main id="batch" class="view">
+  <section class="grid2 batch-top">
+    <div class="card">
+      <div class="card-h"><h2>Score many windows</h2><span class="mut">CSV, FASTA or one sequence per line · up to 5,000</span></div>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.tsv,.txt,.fa,.fasta"><b>Drop a file here</b><span>or click to choose</span></label>
+      <div class="row"><button class="ghost" id="useSamples">Use the 4 test samples</button><span class="mut" id="batchMsg"></span></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>Score distribution</h2><span class="mut" id="bNote"></span></div><div id="bHist" class="chart"></div></div>
+  </section>
+  <section class="card wide">
+    <div class="card-h"><h2>Results</h2><div><span class="mut" id="bCount"></span><button class="ghost" id="bCsv" disabled>Export CSV</button></div></div>
+    <div id="bTable"><p class="empty">No results yet.</p></div>
+  </section>
+</main>
+
+<main id="project" class="view">
+  <section class="hero small">
+    <div class="hero-l"><h1>Motifix<br>project</h1>
+      <p class="lede">Gene motif risk prediction and editing assistant. BioMedizone AI/ML Internship.</p></div>
+    <aside class="hero-r wide" id="projKpis"></aside>
+  </section>
+  <p class="scope" id="team"></p>
+  <section class="card wide"><div class="card-h"><h2>Pipeline</h2><span class="mut">Detect, explain, repair, verify (from the proposal)</span></div><div id="pipe" class="pipe"></div></section>
+  <section class="grid2">
+    <div class="card"><div class="card-h"><h2>Research questions</h2><span class="mut">from the proposal</span></div><ol class="rq" id="rq"></ol></div>
+    <div class="card"><div class="card-h"><h2>Hypothesis</h2><span class="mut">from the proposal</span></div><p class="quote" id="hyp"></p>
+      <div class="card-h" style="margin-top:22px"><h2>Expected outcomes</h2></div><ol class="rq" id="eo"></ol></div>
+  </section>
+  <section class="card wide"><div class="card-h"><h2>Claims vs evidence</h2><span class="mut">each statement in the document, checked against what this demo can compute</span></div><div id="claims"></div></section>
+  <section class="card wide"><div class="card-h"><h2>Proposal vs as-built model</h2><span class="mut">the document and the notebook differ in places</span></div><div id="methods"></div></section>
+  <section class="grid2">
+    <div class="card"><div class="card-h"><h2>Dataset and preprocessing</h2><span class="mut">ExomeBench pathogenic_variant</span></div><div id="dcard"></div></div>
+    <div class="card"><div class="card-h"><h2>Risk, safety and limitations</h2><span class="mut">stated in the document</span></div><ul class="lim" id="lims"></ul></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><div class="card-h"><h2>Planned next steps</h2><span class="mut">stated in the presentation script, not implemented</span></div><ul class="lim" id="next"></ul>
+      <div class="card-h" style="margin-top:22px"><h2>Implementation roadmap</h2></div><div id="road"></div></div>
+    <div class="card"><div class="card-h"><h2>Bibliography</h2><span class="mut">as listed in the proposal</span></div><ul class="lim refs" id="refs"></ul></div>
+  </section>
+</main>
+
+<footer class="foot mono">
+  Data: ExomeBench <i>pathogenic_variant</i> (cerebras/exome_bench, CC BY-NC 4.0). Label ≥2 → pathogenic. Motifix is a research assistant, not a diagnostic system. Silent edits need experimental verification.
+</footer>
+</div>
+<div id="tip" class="tip"></div>
+<script src="app.js"></script>
+</body>
+</html>
