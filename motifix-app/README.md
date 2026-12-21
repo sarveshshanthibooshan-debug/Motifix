@@ -47,6 +47,15 @@ frontend/          index.html, style.css, app.js (no build step)
 data/              model.pt, metrics.json, samples.json, extras.json, baseline_notebook.json
 ```
 
+## Verify
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q          # 14 tests against the real model
+```
+
+`samples/sample_batch.csv` is ready to upload in the Batch tab (5 valid rows, 2 deliberately invalid).
+
 ## Inputs
 
 * Single sequence: A/C/G/T only, exactly 100 bp (longer input uses the central 100 bp; FASTA headers are ignored).

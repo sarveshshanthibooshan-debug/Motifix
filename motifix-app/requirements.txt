@@ -1,5 +1,6 @@
-fastapi>=0.110
-uvicorn[standard]>=0.27
+# Runtime. Tested with Python 3.13, torch 2.16, fastapi 0.168, numpy 2.5 on Linux CPU; ranges below are the supported majors.
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
 python-multipart>=0.0.9
-torch>=2.1
-numpy
+torch>=2.1,<3
+numpy>=1.26,<3

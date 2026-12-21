@@ -1,3 +1,20 @@
+# environments and caches
 .venv/
+venv/
+env/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# secrets (none are needed to run this project)
+.env
+*.key
+# raw data and large artifacts: download from the dataset page, do not commit
+*.parquet
+*.zip
+*.ckpt
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

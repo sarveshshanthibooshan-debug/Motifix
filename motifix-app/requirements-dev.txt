@@ -1,0 +1,7 @@
+# Tests and the offline scripts (scripts/precompute_extras.py, scripts/parse_notebook_baseline.py).
+-r requirements.txt
+pytest>=8
+httpx>=0.27
+pandas>=2
+pyarrow>=15
+scikit-learn>=1.4
