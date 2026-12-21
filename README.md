@@ -52,6 +52,7 @@ A gradient-boosting model on k-mer counts reaches about the same accuracy (70.4%
 
 ```
 motifix-app/     the web app (backend, frontend, model weights, data, scripts)
+MotifX_2.ipynb   training notebook for the model the app serves (epoch-19 checkpoint)
 Motifix.html     earlier single-file prototype (legacy)
 Copy_of_Motifix.ipynb   earlier baseline notebook (legacy)
 ```
